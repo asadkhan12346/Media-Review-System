@@ -20,6 +20,14 @@ def add_review(user_id, media_id, rating, comment):
     cursor = conn.cursor()
 
     try:
+        # 1️⃣ Check if user exists
+        cursor.execute(
+            "SELECT id FROM users WHERE id = ?",
+            (user_id,)
+        )
+        if not cursor.fetchone():
+            return False, "❌ User does not exist"
+
         # 2️⃣ Check if media exists
         cursor.execute(
             "SELECT id FROM media WHERE id = ?",

@@ -1,0 +1,5 @@
+[
+  {"user_id": 6, "media_id": 9, "rating": 5, "comment": "Amazing!"},
+  {"user_id": 6, "media_id": 1, "rating": 4, "comment": "Pretty good"},
+  {"user_id": 5, "media_id": 5, "rating": 5, "comment": "Loved it"}
+]

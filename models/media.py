@@ -1,6 +1,7 @@
+# models/media.py
+
 class Media:
-    def __init__(self, media_id, title):
-        self.media_id = media_id
+    def __init__(self, title):
         self.title = title
 
     def get_type(self):

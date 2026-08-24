@@ -8,32 +8,17 @@ def get_connection():
     return sqlite3.connect(DB_PATH)
 
 
-def column_exists(cursor, table, column):
-    cursor.execute(f"PRAGMA table_info({table})")
-    return column in [row[1] for row in cursor.fetchall()]
-
-
 def create_tables():
     conn = get_connection()
     cursor = conn.cursor()
 
-    # USERS TABLE (base)
+    # USERS TABLE
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL
+            name TEXT NOT NULL,
+            email TEXT NOT NULL
         )
-    """)
-
-    # MIGRATION: add email if missing
-    if not column_exists(cursor, "users", "email"):
-        cursor.execute("ALTER TABLE users ADD COLUMN email TEXT")
-        conn.commit()
-
-    # UNIQUE email
-    cursor.execute("""
-        CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email
-        ON users(email)
     """)
 
     # MEDIA TABLE
@@ -41,12 +26,11 @@ def create_tables():
         CREATE TABLE IF NOT EXISTS media (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title TEXT NOT NULL,
-            type TEXT NOT NULL,
-            UNIQUE(title)   
+            type TEXT NOT NULL
         )
     """)
 
-    # REVIEWS TABLE (one review per user per media)
+    # REVIEWS TABLE
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS reviews (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -58,7 +42,7 @@ def create_tables():
         )
     """)
 
-        # 🔔 SUBSCRIPTIONS TABLE
+    # SUBSCRIPTIONS TABLE
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS subscriptions (
             user_id INTEGER,
@@ -67,6 +51,27 @@ def create_tables():
         )
     """)
 
+    # 🔐 CASE-INSENSITIVE UNIQUE INDEXES (SAFE CREATION)
+    # If old duplicate data exists, we silently ignore the error
+    # and rely on service-layer validation
+
+    try:
+        cursor.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower
+            ON users(LOWER(email))
+        """)
+    except sqlite3.IntegrityError:
+        # Existing duplicate emails → ignore, app should not crash
+        pass
+
+    try:
+        cursor.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_media_title_lower
+            ON media(LOWER(title))
+        """)
+    except sqlite3.IntegrityError:
+        # Existing duplicate titles → ignore, app should not crash
+        pass
 
     conn.commit()
     conn.close()

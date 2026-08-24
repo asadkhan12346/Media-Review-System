@@ -2,11 +2,19 @@ from database.db import get_connection
 
 
 def add_user(name, email):
+    if not email or not email.strip():
+        return False, "Email cannot be empty"
+
+    email_clean = email.strip().lower()
+    name_clean = name.strip()
+
     conn = get_connection()
     cursor = conn.cursor()
 
-    # Check email uniqueness
-    cursor.execute("SELECT id FROM users WHERE email = ?", (email,))
+    cursor.execute(
+        "SELECT id FROM users WHERE LOWER(email) = ?",
+        (email_clean,)
+    )
     existing = cursor.fetchone()
 
     if existing:
@@ -15,7 +23,7 @@ def add_user(name, email):
 
     cursor.execute(
         "INSERT INTO users (name, email) VALUES (?, ?)",
-        (name, email)
+        (name_clean, email_clean)
     )
 
     user_id = cursor.lastrowid
@@ -37,19 +45,15 @@ def list_users():
 
 
 def list_favorites(user_id):
-    """Return a list of media (id, title, type) that the given user has favourited/subscribed to."""
     conn = get_connection()
     cursor = conn.cursor()
 
-    cursor.execute(
-        """
+    cursor.execute("""
         SELECT m.id, m.title, m.type
         FROM subscriptions s
         JOIN media m ON s.media_id = m.id
         WHERE s.user_id = ?
-        """,
-        (user_id,)
-    )
+    """, (user_id,))
 
     rows = cursor.fetchall()
     conn.close()

@@ -133,7 +133,6 @@ python media_review.py --help
 ```
 media-review-system/
 ├── media_review.py          # Main CLI application
-├── bulk_reviews_sample.json # Sample data (unused)
 ├── requirements.txt         # Dependencies
 ├── README.md               # This file
 ├── database/
